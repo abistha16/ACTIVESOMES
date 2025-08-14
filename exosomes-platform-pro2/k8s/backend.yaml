@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: exo-backend }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: exo-backend } }
+  template:
+    metadata: { labels: { app: exo-backend } }
+    spec:
+      containers:
+      - name: app
+        image: exosomes/backend:latest
+        ports: [{ containerPort: 8080 }]
+        env:
+        - name: SPRING_DATASOURCE_URL
+          valueFrom: { secretKeyRef: { name: exo-secrets, key: db_url } }
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom: { secretKeyRef: { name: exo-secrets, key: db_user } }
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom: { secretKeyRef: { name: exo-secrets, key: db_pass } }
+        - name: OIDC_ISSUER_URI
+          valueFrom: { configMapKeyRef: { name: exo-config, key: oidc_issuer } }
+        - name: STRIPE_SECRET_KEY
+          valueFrom: { secretKeyRef: { name: exo-secrets, key: stripe_key } }
+        - name: FEDEX_CLIENT_ID
+          valueFrom: { secretKeyRef: { name: exo-secrets, key: fedex_id } }
+        - name: FEDEX_CLIENT_SECRET
+          valueFrom: { secretKeyRef: { name: exo-secrets, key: fedex_secret } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: exo-backend }
+spec:
+  selector: { app: exo-backend }
+  ports: [{ port: 8080, targetPort: 8080 }]

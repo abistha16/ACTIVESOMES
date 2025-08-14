@@ -1,0 +1,58 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/exosomes}
+    username: ${SPRING_DATASOURCE_USERNAME:app}
+    password: ${SPRING_DATASOURCE_PASSWORD:app}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate.format_sql: true
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: false
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web.exposure.include: health,info
+
+# OAuth2 Resource Server (JWT from Keycloak)
+spring.security.oauth2.resourceserver.jwt.issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8081/realms/exosomes}
+
+app:
+  kafka:
+    bootstrapServers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+  stripe:
+    secretKey: ${STRIPE_SECRET_KEY:replace_me}
+  fedex:
+    clientId: ${FEDEX_CLIENT_ID:replace_me}
+    clientSecret: ${FEDEX_CLIENT_SECRET:replace_me}
+
+spring:
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+
+app:
+  fedex:
+    baseUrl: ${FEDEX_BASE_URL:https://apis-sandbox.fedex.com}
+
+app:
+  fedex:
+    accountNumber: ${FEDEX_ACCOUNT_NUMBER:YOUR_ACCOUNT_NUMBER}
+    shipper:
+      name: ${FEDEX_SHIPPER_NAME:Exosomes Fulfillment}
+      phone: ${FEDEX_SHIPPER_PHONE:+1-555-555-5555}
+      line1: ${FEDEX_SHIPPER_LINE1:100 Biotech Way}
+      city: ${FEDEX_SHIPPER_CITY:Austin}
+      state: ${FEDEX_SHIPPER_STATE:TX}
+      postal: ${FEDEX_SHIPPER_POSTAL:73301}
+      country: ${FEDEX_SHIPPER_COUNTRY:US}

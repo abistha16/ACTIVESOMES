@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: exosomes
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports: ["5432:5432"]
+    volumes:
+      - ./scripts/01_seed.sql:/docker-entrypoint-initdb.d/01_seed.sql:ro
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0.2
+    command: ["start-dev", "--http-port=8081"]
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports: ["8081:8081"]
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports: ["2181:2181"]
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    depends_on: [zookeeper]
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+    ports: ["29092:29092"]
+
+  backend:
+    build: ./backend
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/exosomes
+      - SPRING_DATASOURCE_USERNAME=app
+      - SPRING_DATASOURCE_PASSWORD=app
+      - OIDC_ISSUER_URI=${OIDC_ISSUER_URI:-http://keycloak:8081/realms/exosomes}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-replace_me}
+      - FEDEX_CLIENT_ID=${FEDEX_CLIENT_ID:-replace_me}
+      - FEDEX_CLIENT_SECRET=${FEDEX_CLIENT_SECRET:-replace_me}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    depends_on: [postgres, keycloak, kafka]
+    ports: ["8080:8080"]
+
+  frontend:
+    build: ./frontend
+    environment:
+      - VITE_API_BASE=${VITE_API_BASE:-http://localhost:8080}
+      - VITE_OIDC_ISSUER=${VITE_OIDC_ISSUER:-http://localhost:8081/realms/exosomes}
+      - VITE_OIDC_CLIENT_ID=${VITE_OIDC_CLIENT_ID:-frontend}
+      - VITE_STRIPE_PUBLISHABLE_KEY=${VITE_STRIPE_PUBLISHABLE_KEY:-replace_me}
+    depends_on: [backend]
+    ports: ["80:80"]

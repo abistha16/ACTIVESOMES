@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: exo-frontend }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: exo-frontend } }
+  template:
+    metadata: { labels: { app: exo-frontend } }
+    spec:
+      containers:
+      - name: web
+        image: exosomes/frontend:latest
+        ports: [{ containerPort: 80 }]
+        env:
+        - name: VITE_API_BASE
+          valueFrom: { configMapKeyRef: { name: exo-config, key: api_base } }
+        - name: VITE_OIDC_ISSUER
+          valueFrom: { configMapKeyRef: { name: exo-config, key: oidc_issuer } }
+        - name: VITE_OIDC_CLIENT_ID
+          valueFrom: { configMapKeyRef: { name: exo-config, key: oidc_client_id } }
+        - name: VITE_STRIPE_PUBLISHABLE_KEY
+          valueFrom: { secretKeyRef: { name: exo-secrets, key: stripe_pub } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: exo-frontend }
+spec:
+  selector: { app: exo-frontend }
+  ports: [{ port: 80, targetPort: 80 }]

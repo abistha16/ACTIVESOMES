@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: exo-config }
+data:
+  api_base: http://exo-backend:8080
+  oidc_issuer: https://id.yourdomain.com/realms/exosomes
+  oidc_client_id: frontend
+---
+apiVersion: v1
+kind: Secret
+metadata: { name: exo-secrets }
+type: Opaque
+stringData:
+  db_url: jdbc:postgresql://exo-postgres:5432/exosomes
+  db_user: app
+  db_pass: app
+  stripe_key: sk_live_replace
+  stripe_pub: pk_live_replace
+  fedex_id: replace
+  fedex_secret: replace
